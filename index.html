@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Card | honebuto-3010</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #040c1c;
+            --card-bg: rgba(12, 30, 58, 0.65);
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --accent: #7dd3fc;
+            --accent-border: rgba(125, 211, 252, 0.3);
+            --gold: #d4af37;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image: radial-gradient(circle at 50% 0%, #0f294a 0%, #040c1c 70%);
+            color: var(--text-main);
+            font-family: "Noto Serif JP", "Yu Mincho", serif;
+            line-height: 1.7;
+            min-height: 100dvh;
+            padding: 32px 16px 60px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .profile-card {
+            background: var(--card-bg);
+            border: 1px solid var(--accent-border);
+            border-radius: 16px;
+            padding: 32px 24px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .role-tag {
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .user-name {
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            margin-bottom: 6px;
+        }
+
+        .user-sub {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            letter-spacing: 0.08em;
+        }
+
+        .divider {
+            width: 48px;
+            height: 1px;
+            background: var(--gold);
+            margin: 18px auto;
+        }
+
+        .bio {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary {
+            background: rgba(125, 211, 252, 0.15);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            color: var(--bg-deep);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .section-header {
+            margin: 40px 0 18px;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            letter-spacing: 0.18em;
+            color: var(--text-main);
+        }
+
+        .section-en {
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            color: var(--accent);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .app-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .app-card {
+            display: block;
+            background: var(--card-bg);
+            border: 1px solid rgba(125, 211, 252, 0.18);
+            border-radius: 12px;
+            padding: 18px 20px;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            position: relative;
+        }
+
+        .app-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .app-meta {
+            font-size: 0.7rem;
+            color: var(--accent);
+            letter-spacing: 0.15em;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .app-desc {
+            font-size: 0.82rem;
+            color: var(--text-sub);
+            line-height: 1.5;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 12, 28, 0.9);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 28px 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 320px;
+            width: 100%;
+        }
+
+        .modal-box h3 {
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+
+        .qr-frame {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        .qr-frame img {
+            width: 180px;
+            height: 180px;
+            display: block;
+        }
+
+        .modal-url {
+            font-size: 0.75rem;
+            color: #475569;
+            word-break: break-all;
+            margin-bottom: 18px;
+        }
+
+        .btn-close {
+            background: #040c1c;
+            color: #ffffff;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            letter-spacing: 0.1em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- プロフィール（デジタル名刺） -->
+        <section class="profile-card">
+            <span class="role-tag">WEB APP CREATOR / SHIKOKU</span>
+            <h1 class="user-name">あなたの名前</h1>
+            <p class="user-sub">Webアプリ開発・地域文化デジタル化</p>
+
+            <div class="divider"></div>
+
+            <p class="bio">
+                四国遍路の文化を伝えるガイドアプリやゲーム、日常・ビジネスで役立つPWAツールを制作しています。
+            </p>
+
+            <div class="action-buttons">
+                <button type="button" class="btn btn-primary" id="openQrBtn">
+                    📱 名刺QRを表示
+                </button>
+                <a href="https://github.com" target="_blank" rel="noopener" class="btn btn-outline">
+                    GitHubを見る
+                </a>
+            </div>
+        </section>
+
+        <!-- 制作アプリ一覧 -->
+        <div class="section-header">
+            <h2 class="section-title">制作アプリ一覧</h2>
+            <span class="section-en">PORTFOLIO &amp; WEB APPS</span>
+        </div>
+
+        <div class="app-list">
+            <!-- APP 01 -->
+            <a href="https://github.io" target="_blank" rel="noopener" class="app-card">
+                <div class="app-meta">
+                    <span>WEB APP 01 / CULTURE GUIDE</span>
+                    <span>開く ↗</span>
+                </div>
+                <h3 class="app-title">日本巡礼 ～お遍路アプリ～</h3>
+                <p class="app-desc">同行二人・四国八十八ヶ所霊場の案内、四県の歴史、参拝マナーや旅レポートをまとめた和モダンガイド。</p>
+            </a>
+
+            <!-- APP 02 -->
+            <a href="https://github.io" target="_blank" rel="noopener" class="app-card">
+                <div class="app-meta">
+                    <span>WEB APP 02 / SUGOROKU RPG</span>
+                    <span>開く ↗</span>
+                </div>
+                <h3 class="app-title">お遍路すごろくRPG</h3>
+                <p class="app-desc">サイコロとおみくじで運を味方に、HP管理の緊張感を乗り越えて結願を目指すサバイバル巡礼ゲーム。</p>
+            </a>
+
+            <!-- APP 03 -->
+            <a href="https://github.io" target="_blank" rel="noopener" class="app-card">
+                <div class="app-meta">
+                    <span>WEB APP 03 / SECURITY TOOL</span>
+                    <span>開く ↗</span>
+                </div>
+                <h3 class="app-title">パスワード管理アプリ</h3>
+                <p class="app-desc">文字数や文字種を自由にカスタマイズして安全なパスワードを即座に生成・コピーできるPWAツール。</p>
+            </a>
+            <!-- APP 04 -->
+            <a href="https://github.io" target="_blank" rel="noopener" class="app-card">
+                <div class="app-meta">
+                    <span>WEB APP 04 / CONVERSION TOOL</span>
+                    <span>開く ↗</span>
+                </div>
+                <h3 class="app-title">マルチ単位・数値換算アプリ</h3>
+                <p class="app-desc">日常やビジネスで使うさまざまな単位や基準値をリアルタイムに自動換算できるシンプルUIツール。</p>
+            </a>
+
+            <!-- APP 05 -->
+            <a href="https://github.io" target="_blank" rel="noopener" class="app-card">
+                <div class="app-meta">
+                    <span>WEB APP 05 / ANALYTICS TOOL</span>
+                    <span>開く ↗</span>
+                </div>
+                <h3 class="app-title">成長率・比率計算アプリ</h3>
+                <p class="app-desc">基準値と現在値を入力するだけで、ビジネスや数値分析に役立つ成長率・増減率（%）を瞬時に算出。</p>
+            </a>
+
+            <!-- APP 06 -->
+            <a href="https://github.io" target="_blank" rel="noopener" class="app-card">
+                <div class="app-meta">
+                    <span>WEB APP 06 / QUICK NOTE TOOL</span>
+                    <span>開く ↗</span>
+                </div>
+                <h3 class="app-title">シンプルメモ・ノートアプリ</h3>
+                <p class="app-desc">思いついた瞬間にサッと書き溜め、端末内に自動保存。オフラインでも軽快に動く軽量デジタルメモ。</p>
+            </a>
+        </div>
+
+        <footer>
+            &copy; 2026 honebuto-3010
+        </footer>
+    </div>
+
+    <!-- QRコード拡大モーダル -->
+    <div class="modal-overlay" id="qrModal">
+        <div class="modal-box">
+            <h3>デジタル名刺 QRコード</h3>
+            <div class="qr-frame">
+                <img id="qrImage" src="" alt="デジタル名刺QRコード">
+            </div>
+            <p class="modal-url">https://github.io</p>
+            <button type="button" class="btn-close" id="closeQrBtn">閉じる</button>
+        </div>
+    </div>
+
+    <script>
+        const openQrBtn = document.getElementById('openQrBtn');
+        const closeQrBtn = document.getElementById('closeQrBtn');
+        const qrModal = document.getElementById('qrModal');
+        const qrImage = document.getElementById('qrImage');
+
+        const portfolioUrl = 'https://github.io';
+        qrImage.src = `https://qrserver.com{encodeURIComponent(portfolioUrl)}`;
+
+        openQrBtn.addEventListener('click', () => {
+            qrModal.classList.add('active');
+        });
+
+        closeQrBtn.addEventListener('click', () => {
+            qrModal.classList.remove('active');
+        });
+
+        qrModal.addEventListener('click', (e) => {
+            if (e.target === qrModal) {
+                qrModal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
