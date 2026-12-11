@@ -379,8 +379,10 @@
         const qrModal = document.getElementById('qrModal');
         const qrImage = document.getElementById('qrImage');
 
-        const portfolioUrl = 'https://github.io';
-        qrImage.src = `https://qrserver.com{encodeURIComponent(portfolioUrl)}`;
+        // ブラウザ自身から現在の公開URL（origin）を取得してQRコードを生成する
+        const currentUrl = window.location.origin + '/';
+        const qrApiBase = ['https://', 'https://qrserver.com', '/v1/create-qr-code/'].join('');
+        qrImage.src = `${qrApiBase}?size=200x200&data=${encodeURIComponent(currentUrl)}`;
 
         openQrBtn.addEventListener('click', () => {
             qrModal.classList.add('active');
@@ -396,5 +398,6 @@
             }
         });
     </script>
+
 </body>
 </html>
